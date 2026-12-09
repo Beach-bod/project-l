@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08070c">
+<title>Project L</title>
+<meta name="description" content="A new app for remembering everything you've done. Apply for the 250-spot early access, or get an email when it drops.">
+<meta property="og:title" content="Project L">
+<meta property="og:description" content="Apply for one of 250 early-access spots, or get an email when it drops.">
+<link rel="icon" href="icon-180.png">
+<style>
+/* VOICE: hype but honest, like a creator's secret project page; short lines, big type, one clear choice.
+   IDEA: a velvet-rope guest list. 250 spots on the list, and the counter is the drama.
+   PICTURE: the glowing purple dot from the demo, plus a live spots-left meter.
+   COLOUR and TYPE: near-black #08070c, charcoal cards, one deep purple accent; SF Rounded bold titles, system body.
+   LAYOUT: one centered column, max 520px, two stacked choices, forms open in place. */
+:root{color-scheme:dark;--bg:#08070c;--s1:#12101a;--s2:#1b1826;--line:#2a2538;--ink:#f4f1fb;--mute:#9a93ad;--acc:#7c4dff;--acc2:#b9a2ff;--bad:#ff7a90}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(90% 50% at 50% 0%,#1b1233 0%,var(--bg) 70%) no-repeat,var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.r{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+.wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.mark{width:22px;height:22px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 8px rgba(124,77,255,.15),0 0 40px 6px rgba(124,77,255,.6);margin:6px auto 26px;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(124,77,255,.06),0 0 60px 10px rgba(124,77,255,.45)}}
+.hero{text-align:center}
+.kick{color:var(--acc2);font-weight:700;font-size:15px;margin:0 0 8px}
+.hero h1{font-size:clamp(34px,9vw,46px);line-height:1.04;margin:0 0 14px;text-wrap:balance}
+.hero p{color:var(--mute);margin:0 auto 30px;max-width:30em;font-size:18px;text-wrap:balance}
+</style>
+<header class="hero">
+  <div class="mark" aria-hidden="true"></div>
+  <p class="kick">Project L</p>
+  <h1 class="r">Every adventure you've ever had, in one place.</h1>
+  <p>I'm building an app that turns the crazy stuff you do into a timeline you'll actually look back on. Want in early?</p>
+</header>
+
+<style>
+.opt{background:var(--s1);border-radius:24px;padding:22px;margin-bottom:14px;box-shadow:0 0 0 1px var(--line)}
+.opt.hot{background:linear-gradient(180deg,#1a1430,var(--s1) 60%);box-shadow:0 0 0 1px #3b2d63,0 20px 60px rgba(124,77,255,.12)}
+.opt h2{font-size:24px;margin:0 0 4px}
+.opt .d{color:var(--mute);margin:0 0 16px;font-size:16px}
+.meter{height:10px;border-radius:5px;background:var(--s2);overflow:hidden;margin:0 0 8px}
+.meter i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#5b33d6,var(--acc),var(--acc2));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.left{display:flex;justify-content:space-between;font-size:15px;color:var(--mute);margin-bottom:16px;font-variant-numeric:tabular-nums}
+.left b{color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:16px;font:inherit;font-weight:800;font-size:18px;cursor:pointer;color:#fff;background:var(--acc);box-shadow:0 10px 30px rgba(124,77,255,.35);transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:var(--s2);box-shadow:none;color:var(--ink)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.ch:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+</style>
+<section class="opt hot" id="beta">
+  <h2 class="r">Help build it</h2>
+  <p class="d">Early access for 250 people. Test early versions, vote on features, and see designs before anyone else. iPhone only, 16+.</p>
+  <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+  <div class="left"><span><b id="leftN">…</b> of 250 spots left</span><span id="takenN"></span></div>
+  <button class="btn" id="apply">Apply for early access</button>
+  <div id="betaFlow" hidden></div>
+</section>
+
+<section class="opt" id="launch">
+  <h2 class="r">Tell me when it drops</h2>
+  <p class="d">One email when the app launches. That's it.</p>
+  <form id="lForm" novalidate>
+    <label class="f"><span>Email</span><input type="email" id="lEmail" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
+    <label class="ck"><input type="checkbox" id="l13"> <span>I'm 13 or older</span></label>
+    <input type="text" class="hp" id="lHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit">Notify me</button>
+    <p class="msg" id="lMsg" role="status"></p>
+  </form>
+</section>
+
+<style>
+.f{display:block;margin-bottom:14px}
+.f span{display:block;font-size:15px;font-weight:700;margin-bottom:6px}
+.f span em{font-style:normal;color:var(--mute);font-weight:500}
+input[type=email],input[type=text],textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:14px 15px;min-height:52px;-webkit-appearance:none;appearance:none}
+textarea{min-height:90px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#6d6682}
+.ck{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:16px;min-height:44px;cursor:pointer}
+.ck input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.msg{margin:12px 0 0;font-size:15px;min-height:1px;text-align:center}
+.msg.err{color:var(--bad)}
+.msg.ok{color:var(--acc2)}
+.step{margin-top:18px;animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.q{font-size:21px;margin:0 0 12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ch{min-height:44px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.ch[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{background:var(--s2);border-radius:16px;padding:16px;color:#d8d2e8;margin:0 0 14px}
+.done{text-align:center;padding:8px 0}
+.done .big{font-size:56px;line-height:1;margin:6px 0 8px;color:var(--acc2)}
+.done p{color:var(--mute);margin:6px 0 0}
+</style>
+
+<style>
+.foot{color:var(--mute);font-size:13px;text-align:center;margin-top:26px;line-height:1.6}
+</style>
+<p class="foot">Your email is only used for Project L updates. It's never sold or shared, and you can unsubscribe anytime.</p>
+
+</div>
+
+<script>
+{
+// Filled in after the Supabase project is created.
+const SB_URL = 'https://pqwncifgfhkzmaejdktq.supabase.co';
+const SB_KEY = 'sb_publishable_UPIxd3mA37-148zg4D544w_n_m_jIky';
+const CAP = 250;
+
+const $ = s => document.querySelector(s);
+const flow = $('#betaFlow'), applyBtn = $('#apply');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const emailOk = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+
+async function rpc(fn, body) {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SB_KEY },
+    body: JSON.stringify(body || {})
+  });
+  if (!r.ok) throw new Error('net');
+  return r.json();
+}
+
+let spotsLeft = null;
+function showSpots(left) {
+  spotsLeft = Math.max(0, left);
+  $('#leftN').textContent = spotsLeft;
+  $('#bar').style.width = ((CAP - spotsLeft) / CAP * 100) + '%';
+  $('#takenN').textContent = spotsLeft < CAP ? `${CAP - spotsLeft} taken` : '';
+  if (spotsLeft === 0) {
+    applyBtn.textContent = 'Early access is full. Join the launch list';
+    applyBtn.classList.add('ghost');
+  }
+}
+async function loadSpots() {
+  try { showSpots(Number(await rpc('beta_spots_left'))); }
+  catch { $('#leftN').textContent = '250'; }
+}
+
+function toLaunch(reason) {
+  flow.hidden = false;
+  flow.innerHTML = `<div class="step"><p class="note">${reason}</p></div>`;
+  $('#launch').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => $('#lEmail').focus({ preventScroll: true }), 500);
+}
+
+function yesNo(q, onYes, onNo) {
+  flow.hidden = false;
+  flow.innerHTML = `<div class="step"><h3 class="q r">${q}</h3><div class="two"><button class="btn" data-a="y">Yes</button><button class="btn ghost" data-a="n">No</button></div></div>`;
+  flow.querySelector('[data-a=y]').onclick = onYes;
+  flow.querySelector('[data-a=n]').onclick = onNo;
+}
+
+const FREQ = [['weekly', 'Every week'], ['few_per_month', 'A few times a month'], ['monthly', 'About once a month'], ['few_per_year', 'A few times a year']];
+
+function form() {
+  flow.innerHTML = `<form class="step" id="bForm" novalidate>
+    <label class="f"><span>Name</span><input type="text" id="bName" autocomplete="name" maxlength="80" required></label>
+    <label class="f"><span>Email</span><input type="email" id="bEmail" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
+    <div class="f"><span>How often do you go on adventures?</span><div class="chips" id="freq">${FREQ.map(([v, t]) => `<button type="button" class="ch" data-v="${v}" aria-pressed="false">${t}</button>`).join('')}</div></div>
+    <div class="f"><span>Will you give feedback at least once a month?</span><div class="chips" id="fb"><button type="button" class="ch" data-v="1" aria-pressed="false">Yes</button><button type="button" class="ch" data-v="0" aria-pressed="false">Probably not</button></div></div>
+    <label class="f"><span>Most legendary thing you've done? <em>(optional)</em></span><textarea id="bLeg" maxlength="500"></textarea></label>
+    <label class="f"><span>Which video brought you here? <em>(optional)</em></span><input type="text" id="bVid" maxlength="200"></label>
+    <input type="text" class="hp" id="bHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit" id="bGo">Claim my spot</button>
+    <p class="msg" id="bMsg" role="status"></p>
+  </form>`;
+  for (const g of ['#freq', '#fb']) {
+    const box = flow.querySelector(g);
+    box.addEventListener('click', e => {
+      const b = e.target.closest('.ch'); if (!b) return;
+      box.querySelectorAll('.ch').forEach(x => x.setAttribute('aria-pressed', x === b));
+    });
+  }
+  const f = $('#bForm');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('#bMsg'); msg.className = 'msg err';
+    const name = $('#bName').value.trim(), email = $('#bEmail').value.trim();
+    const freq = flow.querySelector('#freq [aria-pressed=true]')?.dataset.v;
+    const fb = flow.querySelector('#fb [aria-pressed=true]')?.dataset.v;
+    if (!name) return msg.textContent = 'Add your name.';
+    if (!emailOk(email)) return msg.textContent = 'That email doesn’t look right.';
+    if (!freq) return msg.textContent = 'Pick how often you go on adventures.';
+    if (fb === undefined) return msg.textContent = 'Let me know about monthly feedback.';
+    if ($('#bHp').value) return;
+    const go = $('#bGo'); go.disabled = true; go.textContent = 'Saving…'; msg.textContent = '';
+    try {
+      const r = await rpc('join_beta', {
+        p_name: name, p_email: email, p_freq: freq, p_feedback: fb === '1',
+        p_legendary: $('#bLeg').value.trim() || null, p_video: $('#bVid').value.trim() || null
+      });
+      if (r.ok) {
+        flow.innerHTML = `<div class="step done"><p>You're in, ${esc(name.split(' ')[0])}.</p><div class="big r">#${Number(r.spot)}</div><p>of 250 early-access spots. Watch your inbox. I'll email you when it starts.</p></div>`;
+        applyBtn.hidden = true;
+        loadSpots();
+      } else if (r.error === 'duplicate') {
+        msg.textContent = 'That email already has a spot. You’re all set.'; msg.className = 'msg ok';
+        go.disabled = false; go.textContent = 'Claim my spot';
+      } else if (r.error === 'full') {
+        showSpots(0);
+        toLaunch('Early access just filled up. Sorry! Drop your email below and you’ll hear the second it launches.');
+      } else {
+        msg.textContent = 'Something in the form needs another look.';
+        go.disabled = false; go.textContent = 'Claim my spot';
+      }
+    } catch {
+      msg.textContent = 'Couldn’t save that. Check your connection and try again.';
+      go.disabled = false; go.textContent = 'Claim my spot';
+    }
+  });
+  setTimeout(() => $('#bName').focus({ preventScroll: true }), 50);
+}
+
+applyBtn.addEventListener('click', () => {
+  if (spotsLeft === 0) return toLaunch('Early access is full, but you can still get an email the day it launches.');
+  applyBtn.hidden = true;
+  yesNo('Do you have an iPhone?',
+    () => yesNo('Are you 16 or older?', form,
+      () => toLaunch('Early access is 16+ for now. You can still get an email when the app launches, if you’re 13 or older.')),
+    () => toLaunch('It’s iPhone-only for now. Drop your email below and you’ll hear the second it launches.'));
+});
+
+$('#lForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('#lMsg'); msg.className = 'msg err';
+  const email = $('#lEmail').value.trim();
+  if (!emailOk(email)) return msg.textContent = 'That email doesn’t look right.';
+  if (!$('#l13').checked) return msg.textContent = 'You need to be 13 or older to sign up.';
+  if ($('#lHp').value) return;
+  const btn = e.target.querySelector('.btn'); btn.disabled = true;
+  try {
+    const r = await rpc('join_launch', { p_email: email, p_is13: true });
+    if (r.ok) { e.target.innerHTML = `<div class="done"><div class="big r">✓</div><p>You're on the list. One email when it drops.</p></div>`; }
+    else { msg.textContent = 'Something went wrong. Try again?'; btn.disabled = false; }
+  } catch { msg.textContent = 'Couldn’t save that. Check your connection and try again.'; btn.disabled = false; }
+});
+
+loadSpots();
+}
+</script>
+</body>
+</html>
